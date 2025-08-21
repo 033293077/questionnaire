@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>שאלון ניתוח עצמי</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 700px;
+      margin: 2rem auto;
+      padding: 1rem;
+      background: #f9f9f9;
+      border-radius: 1rem;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      direction: rtl;
+    }
+    h1 { text-align: center; }
+    label { display: block; margin-top: 1.5rem; font-weight: bold; }
+    select, textarea {
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 0.5rem;
+      border-radius: 0.5rem;
+      border: 1px solid #ccc;
+    }
+    button {
+      margin-top: 2rem;
+      padding: 1rem;
+      width: 100%;
+      font-size: 1rem;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 0.5rem;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    #result {
+      margin-top: 2rem;
+      padding: 1rem;
+      background-color: #fff;
+      border-radius: 1rem;
+      border: 1px solid #ccc;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h1>שאלון ניתוח אישי</h1>
+  <form id="quizForm">
+    <div id="statements"></div>
+
+    <label for="open1">מה את/ה עושה כיום כדי להתאים את ההוראה לתלמידים שונים?</label>
+    <textarea id="open1" rows="3"></textarea>
+
+    <label for="open2">מה היית רוצה לשפר או ללמוד בתחום ההוראה המותאמת?</label>
+    <textarea id="open2" rows="3"></textarea>
+
+    <button type="button" onclick="analyzeAnswers()">הצג ניתוח אישי</button>
+  </form>
+
+  <div id="result"></div>
+
+  <script>
+    const statementTexts = [
+      "אני מתאים/ה את ההוראה לצרכים שונים של תלמידים.",
+      "תלמידים משתפים פעולה כחלק מהלמידה.",
+      "אני בודק/ת דרכים מגוונות להערכה.",
+      "אני משתמש/ת בטכנולוגיה כחלק משגרת ההוראה.",
+      "אני מאפשר/ת בחירה בדרכי למידה.",
+      "העבודה בקבוצות היא חלק משמעותי בשיעוריי.",
+      "אני משלב/ת כלים דיגיטליים כדי להתאים את הלמידה.",
+      "אני בוחן/ת את הערכת התלמידים לא רק בציונים."
+    ];
+
+    const statementWeights = {
+      personalization: [0, 4, 6],
+      collaboration: [1, 5],
+      assessment: [2, 7],
+      technology: [3, 6]
+    };
+
+    window.onload = () => {
+      const container = document.getElementById('statements');
+      statementTexts.forEach((text, index) => {
+        const label = document.createElement('label');
+        label.textContent = `${index + 1}. ${text}`;
+        const select = document.createElement('select');
+        select.id = `s${index}`;
+        for (let i = 1; i <= 7; i++) {
+          const option = document.createElement('option');
+          option.value = i;
+          option.text = i;
+          select.appendChild(option);
+        }
+        container.appendChild(label);
+        container.appendChild(select);
+      });
+    };
+
+    function avg(arr) {
+      return arr.reduce((a, b) => a + b, 0) / arr.length;
+    }
+
+    function analyzeAnswers() {
+      const values = statementTexts.map((_, i) => parseInt(document.getElementById(`s${i}`).value));
+      const open1 = document.getElementById('open1').value;
+      const open2 = document.getElementById('open2').value;
+
+      const scores = {
+        personalization: avg(statementWeights.personalization.map(i => values[i])).toFixed(1),
+        collaboration: avg(statementWeights.collaboration.map(i => values[i])).toFixed(1),
+        assessment: avg(statementWeights.assessment.map(i => values[i])).toFixed(1),
+        technology: avg(statementWeights.technology.map(i => values[i])).toFixed(1)
+      };
+
+      let analysis = `📄 צילום מצב אישי:\n\n`;
+
+      if (scores.personalization >= 5) {
+        analysis += `את/ה מראה רגישות גבוהה לצרכים מגוונים בכיתה, תוך התאמה מודעת של ההוראה.\n`;
+      } else if (scores.personalization >= 3.5) {
+        analysis += `ישנה מודעות להתאמה, אך ייתכן שיש מקום להעמקה נוספת בדרכי עבודה מותאמות.\n`;
+      } else {
+        analysis += `כדאי לבחון דרכים נוספות להתאמה אישית של ההוראה.\n`;
+      }
+
+      if (scores.collaboration >= 5) {
+        analysis += `שיתופיות ניכרת בלמידה שלך, דרך עבודה קבוצתית וחיבורים בין תלמידים.\n`;
+      } else {
+        analysis += `שיתופיות אינה מרכיב מרכזי בשיעור, ויש מקום לטפח עבודה משותפת.\n`;
+      }
+
+      if (scores.assessment >= 5) {
+        analysis += `הערכת התלמידים אצלך מגוונת ונועדה גם לקידום הלמידה.\n`;
+      } else {
+        analysis += `ניתן לשלב גישות הערכה מגוונות שיתמכו בלמידה פעילה.\n`;
+      }
+
+      if (scores.technology >= 5) {
+        analysis += `ניכרת שליטה ושילוב של כלים טכנולוגיים בלמידה.\n`;
+      } else {
+        analysis += `ייתכן שיש מקום להעמיק בשימוש בטכנולוגיה כמקדמת התאמה והערכה.\n`;
+      }
+
+      analysis += `\n🗣 תשובותיך:\n- ${open1}\n- ${open2}`;
+
+      document.getElementById('result').textContent = analysis;
+    }
+  </script>
+</body>
+</html>
